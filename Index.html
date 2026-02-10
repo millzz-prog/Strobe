@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StrobeShop</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen overflow-hidden bg-black">
+    <!-- Particle Canvas -->
+    <canvas id="particleCanvas" class="absolute inset-0 z-0"></canvas>
+
+    <!-- Scanline Overlay -->
+    <div class="fixed inset-0 z-20 pointer-events-none opacity-20 bg-[repeating-linear-gradient(0deg,_transparent_0px,_transparent_1px,_black_1px,_black_2px)]"></div>
+
+    <!-- Main Content -->
+    <div class="relative z-10 min-h-screen flex flex-col">
+        <!-- Navigation -->
+        <nav class="p-6 backdrop-blur-lg bg-black/30 border-b border-cyan-500/20">
+            <div class="container mx-auto flex justify-between items-center">
+                <h1 class="text-2xl font-bold bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">StrobeShop</h1>
+            </div>
+        </nav>
+
+        <!-- Hero Section -->
+        <div class="flex-1 flex items-center justify-center">
+            <div class="text-center backdrop-blur-xl bg-black/30 p-12 rounded-3xl border border-cyan-400/20 shadow-2xl cyber-border">
+                <h1 class="text-6xl font-bold mb-6 bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent md:text-7xl glitch-text">
+                    Strobe LOGS SHOP
+                </h1>
+                <p class="text-xl text-cyan-300 mb-8 max-w-2xl mx-auto">
+                    Your ****** 1 Store for <span class="text-cyan-400">**** BALANCE &amp; VERIFIED</span> Bank Logs<br>
+                </p>
+                <div class="space-x-4 flex justify-center items-center place-content-evenly">
+                    <button onclick="toggleAuth('signin')" class="cyber-button px-8 py-3 rounded-full text-cyan-400 border border-cyan-400/40 hover:bg-cyan-500/10 transition-all">
+                        SIGN IN
+                    </button>
+                    <button onclick="toggleAuth('signup')" class="cyber-button px-8 py-3 rounded-full text-purple-400 border border-purple-400/40 hover:bg-purple-500/10 transition-all">
+                        **** UP
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Auth Modal -->
+    <div id="authModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center">
+        <div class="relative backdrop-blur-xl bg-black/40 p-8 rounded-xl border border-cyan-400/30 w-96 cyber-modal">
+            <button onclick="closeModal()" class="absolute top-4 right-4 text-cyan-400 hover:text-cyan-300">✕</button>
+            <h2 class="text-2xl font-bold text-cyan-400 mb-6" id="modalTitle">****** ACCESS</h2>
+            <form id="authform" method="post" action="/signin" class="space-y-4">
+                <input type="email" name="email" placeholder="Email" class="w-full bg-black/20 border border-cyan-400/30 rounded-lg px-4 py-3 text-cyan-300 placeholder-cyan-600 focus:outline-none focus:border-cyan-400">
+                <input type="password" name="password" placeholder="Password" class="w-full bg-black/20 border border-cyan-400/30 rounded-lg px-4 py-3 text-cyan-300 placeholder-cyan-600 focus:outline-none focus:border-cyan-400">
+                <button class="w-full cyber-button py-3 rounded-lg text-cyan-400 border border-cyan-400/40 hover:bg-cyan-500/10 transition-all">
+                    CONTINUE
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Particle System
+        class Particle {
+            constructor(canvas) {
+                this.canvas = canvas;
+                this.ctx = canvas.getContext('2d');
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.velocity = {
+                    x: (Math.random() - 0.5) * 0.5,
+                    y: (Math.random() - 0.5) * 0.5
+                };
+                this.radius = Math.random() * 1.5;
+                this.color = `rgba(64, 224, 208, ${Math.random() * 0.5})`;
+            }
+
+            draw() {
+                this.ctx.beginPath();
+                this.ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                this.ctx.fillStyle = this.color;
+                this.ctx.fill();
+            }
+
+            update() {
+                this.x += this.velocity.x;
+                this.y += this.velocity.y;
+
+                if (this.x < 0 || this.x > this.canvas.width) this.velocity.x *= -1;
+                if (this.y < 0 || this.y > this.canvas.height) this.velocity.y *= -1;
+
+                this.draw();
+            }
+        }
+
+        // Initialize Canvas
+        const canvas = document.getElementById('particleCanvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function init() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            
+            particles = Array.from({ length: 150 }, () => new Particle(canvas));
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(particle => particle.update());
+            requestAnimationFrame(animate);
+        }
+
+        // Modal Controls
+        function toggleAuth(type) {
+            const modal = document.getElementById('authModal');
+            const form  = document.getElementById('authform');
+            modal.classList.remove('hidden');
+            if (type == 'signup') {
+                document.getElementById('modalTitle').textContent = 'NEW USER INITIALIZATION'
+                if (
+                    form.firstElementChild &&
+                    form.firstElementChild.tagName === "INPUT" &&
+                    form.firstElementChild.id === "username"
+                ) {
+
+                } else {
+
+                    const newInput = document.createElement("input");
+                    newInput.type = 'text'
+                    newInput.name = 'username'
+                    newInput.id = 'username'
+                    newInput.placeholder = 'Username'
+                    newInput.className = "w-full bg-black/20 border border-cyan-400/30 rounded-lg px-4 py-3 text-cyan-300 placeholder-cyan-600 focus:outline-none focus:border-cyan-400"
+                    form.insertBefore(newInput, form.firstChild)
+                }
+                form.action = '/signup'
+
+
+            } else {
+                document.getElementById('modalTitle').textContent = 'SYSTEM ACCESS';
+                if (
+                    form.firstElementChild &&
+                    form.firstElementChild.tagName === "INPUT" &&
+                    form.firstElementChild.id === "username"
+                ) {
+                    form.removeChild(form.firstElementChild);
+                }
+                
+                form.action = '/signin'
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('authModal').classList.add('hidden');
+        }
+
+        // Event Listeners
+        window.addEventListener('resize', init);
+        window.addEventListener('click', (e) => {
+            if (e.target.id === 'authModal') closeModal();
+        });
+
+        // Initialize
+        init();
+        animate();
+    </script>
+    <script>
+    
+        
+    </script>
+
+    <style>
+        .neon-text {
+            text-shadow: 0 0 8px rgba(64, 224, 208, 0.5);
+        }
+
+        .cyber-border {
+            box-shadow: 0 0 20px rgba(64, 224, 208, 0.2),
+                        inset 0 0 15px rgba(64, 224, 208, 0.1);
+        }
+
+        .cyber-button {
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+
+        .cyber-button::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, 
+                transparent, rgba(64, 224, 208, 0.2), transparent);
+            transform: rotate(45deg);
+            animation: scan 3s linear infinite;
+        }
+
+        .glitch-text {
+            animation: glitch 2s infinite;
+        }
+
+        @keyframes scan {
+            0% { transform: translateY(-100%) rotate(45deg); }
+            100% { transform: translateY(100%) rotate(45deg); }
+        }
+
+        @keyframes glitch {
+            0% { transform: translate(0); }
+            20% { transform: translate(-2px, 2px); }
+            40% { transform: translate(-2px, -2px); }
+            60% { transform: translate(2px, 2px); }
+            80% { transform: translate(2px, -2px); }
+            100% { transform: translate(0); }
+        }
+
+        .cyber-modal {
+            box-shadow: 0 0 40px rgba(64, 224, 208, 0.3);
+        }
+    </style>
+
+<div style="color: red">Word to HTML trial - please <a href="https://wordtohtml.net/site/payment">Go PRO</a> to get whole HTML.</div>
+</body>
+</html>
